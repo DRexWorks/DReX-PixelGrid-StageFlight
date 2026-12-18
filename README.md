@@ -4,6 +4,10 @@ Send Blender animation or Art-Net lighting to OBS as a headerless 1920 × 1080 M
 
 ## Preview the drone show
 
+![1,000 animated drones form Saturn and its rings, a double helix, a butterfly and the DReX logo](demos/drone-demo.gif)
+
+*This 19-second preview speeds up the full 32-second Blender animation.*
+
 Open [drone-demo.blend](demos/drone-demo.blend) in Blender 5.3 and press **Spacebar**. The 32-second loop runs at 30 fps. Jump to frame 1 for Saturn, 241 for the double helix, 481 for the butterfly or 796 to check the DReX lettering. Playback works without an add-on.
 
 To send the show to OBS, follow steps 1–3 below. The demo is already numbered and aligned. Leave rotation and offsets at zero. Press **N** in the 3D View, open **StageFlight** and click **Start** for standalone output. For a console-controlled show, set up [QLC+ and Blender](#who-switches-the-drones-on-and-off) before starting.
