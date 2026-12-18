@@ -58,6 +58,23 @@ with TemporaryDirectory(dir=build) as tmp:
     for mode in ("Lighting", "Drones", "All"):
         profile = json.loads((root / f"profiles/SF3.4_{mode}.json").read_text())
         assert encode(mode.lower()) == reference(profile["regions"][0]), mode
+    # Two independent OBS inputs. Only Blender owns U6.321 through U24.105.
+    original = data[:]
+    motion = [(0, (0, 0, 100), (0, 1, 0)), drone]
+    stream = packets(motion, bytes([255])*2880, 255, 42, 1, drones_only=True)
+    data[:] = bytes(5*512) + b"".join(p[18:] for p in stream)
+    assert not any(data[:2880])
+    drones = encode("drones")
+    boundary = 1920 * 208 * 4
+    assert not any(drones[:boundary])
+    for command in (b"\xff\x00\xff", bytes(3), b"\xff\x00\x02"):
+        data[2802:2805] = command
+        data[2844] = 17
+        data[2879] = 99
+        lighting = encode("lighting")
+        assert not any(lighting[boundary:])
+        assert lighting[:boundary] + drones[boundary:] == encode("all")
+    data[:] = original
     assert encode("auto") == encode("all")
     data[2804] = 3
     encode("auto", 2)

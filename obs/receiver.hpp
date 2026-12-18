@@ -6,6 +6,10 @@
 #include <cstring>
 
 struct Receiver {
+  // Standard Art-Net output from QLC+ refreshes a held cue every 2 s.
+  // Keep a margin for scheduling jitter. A received zero is still immediate.
+  explicit Receiver(uint64_t hold = 3000) : hold_ms(hold) {}
+  const uint64_t hold_ms;
   std::array<uint8_t, 24 * 512> data{};
   uint64_t seen[24]{};
   unsigned sequence[24]{};
@@ -22,9 +26,11 @@ struct Receiver {
     int size = p[16] * 256 + p[17];
     if (u >= 24 || size < 2 || size > 512 || size % 2 || n != 18 + size)
       return false;
-    if (now - last < 1000 && last && (ip != sender || src != port))
+    if (last && now - last < hold_ms && (ip != sender || src != port))
       return false;
-    if (now - seen[u] < 1000 && sequence[u] && p[12]) {
+    // Allow sequence resynchronization after a quiet interval independently
+    // of how long the previous values are displayed.
+    if (now - seen[u] < std::min<uint64_t>(1000, hold_ms) && sequence[u] && p[12]) {
       unsigned delta = (255 + p[12] - sequence[u]) % 255;
       if (!delta || delta > 127)
         return false;
@@ -40,12 +46,12 @@ struct Receiver {
   }
   bool render(int mode, uint64_t now, uint8_t *out) {
     for (unsigned u = 0; u < 24; u++)
-      if (!seen[u] || now - seen[u] >= 1000) {
+      if (!seen[u] || now - seen[u] >= hold_ms) {
         std::fill_n(data.data() + 512 * u, 512, uint8_t{0});
         sequence[u] = 0;
       }
-    if (!last || now - last >= 1000 ||
-        (mode == Auto && (!seen[5] || now - seen[5] >= 1000)))
+    if (!last || now - last >= hold_ms ||
+        (mode == Auto && (!seen[5] || now - seen[5] >= hold_ms)))
       return false;
     return sf_encode(mode, data.data(), data.size(), out, FrameBytes) == 0;
   }

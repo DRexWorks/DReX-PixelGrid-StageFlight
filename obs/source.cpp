@@ -65,8 +65,12 @@ struct Source {
       return;
     std::string bind = obs_data_get_string(settings, "bind");
     int port = int(obs_data_get_int(settings, "port"));
-    worker = std::thread([this, mode, bind, port] {
-      Receiver receiver;
+    const auto seconds = obs_data_get_int(settings, "timeout_seconds");
+    const uint64_t hold = seconds >= 1 && seconds <= 10
+                              ? uint64_t(seconds) * 1000
+                              : (mode == Drones ? 1000 : 3000);
+    worker = std::thread([this, mode, bind, port, hold] {
+      Receiver receiver(hold);
       WSADATA wsa{};
       if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) {
         return;
@@ -188,6 +192,8 @@ static obs_properties_t *properties(void *) {
   obs_properties_add_text(p, "bind", "Transport Setup: Art-Net bind IPv4",
                           OBS_TEXT_DEFAULT);
   obs_properties_add_int(p, "port", "Art-Net port", 1, 65535, 1);
+  obs_properties_add_int(p, "timeout_seconds",
+                         "Input timeout (seconds, 0 = automatic)", 0, 10, 1);
   return p;
 }
 static void defaults(obs_data_t *s) {

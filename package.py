@@ -7,6 +7,10 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parent
+demo = Path("demos/drone-demo.blend")
+demo_file = root / demo
+if not demo_file.exists() and root.name == "Source":
+    demo_file = root.parent / demo
 build = Path(os.environ.get("SF_BUILD_DIR", root / "build"))
 dist = build / "dist"
 dist.mkdir(parents=True, exist_ok=True)
@@ -16,8 +20,10 @@ with ZipFile(addon, "w", ZIP_DEFLATED) as z:
         z.write(root / "blender/stageflight" / file, "stageflight/" + file)
     z.write(root / "LICENSE", "stageflight/LICENSE")
 
-release = dist / "DReX-PixelGrid-StageFlight-0.1.0-win64.zip"
+(dist / "StageFlight-Blender-0.1.3.zip").write_bytes(addon.getvalue())
+release = dist / "DReX-PixelGrid-StageFlight-0.1.4-win64.zip"
 with ZipFile(release, "w", ZIP_DEFLATED) as z:
+    z.write(demo_file, demo.as_posix())
     z.writestr("Blender/StageFlight.zip", addon.getvalue())
     for folder, binary in (("OBS/obs-plugins/64bit", "drex-stageflight.dll"),
                            ("PixelGrid", "pixelgrid-stageflight.exe")):

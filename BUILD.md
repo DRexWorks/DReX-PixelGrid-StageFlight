@@ -1,6 +1,6 @@
 # Build the Windows x64 package
 
-Work from the project root or the extracted `Source` folder. Use an **x64 Native Tools Command Prompt for VS 2022** with MSVC, a Windows SDK and Python 3.12. No Rust toolchain or other DReX repositories are needed.
+Work from the project root or the extracted `Source` folder. Keep the release's `demos` folder alongside `Source` when repackaging. Use an **x64 Native Tools Command Prompt for VS 2022** with MSVC, a Windows SDK and Python 3.12. No Rust toolchain or other DReX repositories are needed.
 
 For the complete build, point the three OBS variables at a matching stock OBS development kit. The tested build used OBS 32.1.2 headers, generated configuration and x64 import library. The installed application alone may lack these files.
 
