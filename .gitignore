@@ -3,3 +3,31 @@ dist/
 __pycache__/
 *.pyc
 *.blend[0-9]*
+
+# Local credentials, signing material and configuration
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.kdbx
+.ssh/
+.aws/
+secrets/
+credentials.json
+
+# Local builds, debug output and demo renders
+.vs/
+.venv/
+*.obj
+*.pdb
+*.exp
+*.dll
+*.exe
+*.log
+demos/renders/
