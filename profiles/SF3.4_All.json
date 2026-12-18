@@ -1,0 +1,13 @@
+{
+  "codec": "MDMX_Std/1",
+  "schema_version": 1,
+  "revision": 1,
+  "id": "SF3.4_All",
+  "regions": [
+    {
+      "source_channel": 0,
+      "channel_count": 11881,
+      "destination_group": 0
+    }
+  ]
+}
